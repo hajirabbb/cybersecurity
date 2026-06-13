@@ -1,0 +1,2931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CyberLab Academy — Kali Linux & Parrot OS Installation Bootcamp</title>
+<style>
+/* =============================================
+   DESIGN TOKENS
+   Palette: Deep space dark + phosphor green accent
+   Type: JetBrains Mono (display) + Inter (body)
+   Signature: Animated terminal-style hero text
+============================================= */
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@300;400;500;600;700&display=swap');
+
+:root {
+  --bg-primary: #0a0e1a;
+  --bg-secondary: #0f1628;
+  --bg-card: #141c30;
+  --bg-elevated: #1a2440;
+  --accent-green: #00ff9d;
+  --accent-green-dim: #00cc7d;
+  --accent-blue: #4d9fff;
+  --accent-purple: #a855f7;
+  --accent-orange: #f97316;
+  --accent-red: #ef4444;
+  --text-primary: #e2e8f0;
+  --text-secondary: #94a3b8;
+  --text-muted: #64748b;
+  --border: #1e2d4a;
+  --border-bright: #2a3f5f;
+  --mono: 'JetBrains Mono', monospace;
+  --sans: 'Inter', sans-serif;
+  --radius: 8px;
+  --radius-lg: 16px;
+  --shadow: 0 4px 24px rgba(0,0,0,0.4);
+  --glow-green: 0 0 20px rgba(0,255,157,0.15);
+  --glow-blue: 0 0 20px rgba(77,159,255,0.15);
+  --sidebar-w: 280px;
+  --transition: 0.2s ease;
+}
+
+[data-theme="light"] {
+  --bg-primary: #f0f4ff;
+  --bg-secondary: #e8eef8;
+  --bg-card: #ffffff;
+  --bg-elevated: #f5f7ff;
+  --text-primary: #1e293b;
+  --text-secondary: #475569;
+  --text-muted: #94a3b8;
+  --border: #dde3ef;
+  --border-bright: #c5cfe8;
+  --shadow: 0 4px 24px rgba(0,0,0,0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--sans);
+  background: var(--bg-primary);
+  color: var(--text-primary);
+  line-height: 1.6;
+  overflow-x: hidden;
+  transition: background 0.3s, color 0.3s;
+}
+
+/* =============================================
+   LAYOUT
+============================================= */
+.app-wrapper { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: var(--sidebar-w);
+  background: var(--bg-secondary);
+  border-right: 1px solid var(--border);
+  position: fixed;
+  top: 0; left: 0; bottom: 0;
+  overflow-y: auto;
+  z-index: 100;
+  transform: translateX(0);
+  transition: transform 0.3s ease;
+  display: flex;
+  flex-direction: column;
+}
+
+.sidebar-logo {
+  padding: 20px 20px 16px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+.logo-mark {
+  display: flex; align-items: center; gap: 10px;
+  text-decoration: none; color: var(--text-primary);
+}
+
+.logo-icon {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--accent-green), var(--accent-blue));
+  border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 14px; font-weight: 700;
+  color: #000;
+}
+
+.logo-text { font-weight: 700; font-size: 15px; line-height: 1.2; }
+.logo-sub { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+
+/* Progress bar in sidebar */
+.sidebar-progress { padding: 12px 20px; border-bottom: 1px solid var(--border); }
+.progress-label { font-size: 11px; color: var(--text-muted); font-family: var(--mono); margin-bottom: 6px; display: flex; justify-content: space-between; }
+.progress-bar { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+.progress-fill { height: 100%; background: linear-gradient(90deg, var(--accent-green), var(--accent-blue)); border-radius: 2px; transition: width 0.4s ease; }
+
+.sidebar-nav { padding: 8px 0; flex: 1; }
+.nav-section-label {
+  padding: 12px 20px 4px;
+  font-size: 10px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 8px 20px;
+  cursor: pointer;
+  font-size: 13px;
+  color: var(--text-secondary);
+  transition: all var(--transition);
+  border-left: 2px solid transparent;
+  text-decoration: none;
+}
+
+.nav-item:hover { background: var(--bg-elevated); color: var(--text-primary); }
+.nav-item.active {
+  background: rgba(0,255,157,0.06);
+  color: var(--accent-green);
+  border-left-color: var(--accent-green);
+}
+
+.nav-item.completed { color: var(--accent-green); }
+.nav-item.completed .nav-dot { background: var(--accent-green); }
+
+.nav-dot {
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--border-bright);
+  flex-shrink: 0;
+}
+
+.nav-num {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  width: 18px;
+  flex-shrink: 0;
+}
+
+/* MAIN CONTENT */
+.main-content {
+  margin-left: var(--sidebar-w);
+  flex: 1;
+  min-width: 0;
+}
+
+/* TOPBAR */
+.topbar {
+  position: sticky; top: 0; z-index: 90;
+  background: rgba(10,14,26,0.9);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 12px 32px;
+  display: flex; align-items: center; justify-content: space-between;
+}
+
+[data-theme="light"] .topbar { background: rgba(240,244,255,0.9); }
+
+.topbar-left { display: flex; align-items: center; gap: 12px; }
+
+.hamburger {
+  display: none;
+  background: none; border: none; cursor: pointer;
+  color: var(--text-primary); padding: 4px;
+}
+
+.breadcrumb { font-size: 13px; color: var(--text-muted); font-family: var(--mono); }
+.breadcrumb span { color: var(--accent-green); }
+
+.topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+.btn-icon {
+  background: var(--bg-elevated); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 6px 10px;
+  cursor: pointer; color: var(--text-secondary);
+  font-size: 13px; transition: all var(--transition);
+  display: flex; align-items: center; gap: 6px;
+}
+.btn-icon:hover { border-color: var(--accent-green); color: var(--accent-green); }
+
+/* =============================================
+   SECTIONS & MODULES
+============================================= */
+.module-section {
+  padding: 64px 48px;
+  border-bottom: 1px solid var(--border);
+  max-width: 1000px;
+}
+
+.section-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-family: var(--mono); font-size: 11px;
+  color: var(--accent-green);
+  background: rgba(0,255,157,0.08);
+  border: 1px solid rgba(0,255,157,0.2);
+  border-radius: 4px; padding: 3px 8px;
+  margin-bottom: 16px; text-transform: uppercase; letter-spacing: 0.08em;
+}
+
+h1 { font-size: clamp(32px, 5vw, 52px); font-weight: 700; line-height: 1.1; }
+h2 { font-size: clamp(22px, 3vw, 32px); font-weight: 700; line-height: 1.2; margin-bottom: 16px; }
+h3 { font-size: 18px; font-weight: 600; margin-bottom: 10px; }
+h4 { font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+
+p { color: var(--text-secondary); margin-bottom: 16px; font-size: 15px; }
+
+/* =============================================
+   HERO SECTION
+============================================= */
+#home {
+  padding: 0;
+  max-width: none;
+  border-bottom: none;
+  position: relative;
+  overflow: hidden;
+  min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: center;
+}
+
+.hero-bg {
+  position: absolute; inset: 0; z-index: 0;
+  background:
+    radial-gradient(ellipse 800px 600px at 60% 40%, rgba(0,255,157,0.04) 0%, transparent 70%),
+    radial-gradient(ellipse 600px 400px at 20% 80%, rgba(77,159,255,0.04) 0%, transparent 70%);
+}
+
+.hero-grid {
+  position: absolute; inset: 0;
+  background-image:
+    linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 40px 40px;
+  opacity: 0.3;
+}
+
+.hero-inner {
+  position: relative; z-index: 1;
+  padding: 80px 48px;
+  max-width: 900px;
+}
+
+.hero-badge {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--mono); font-size: 12px;
+  color: var(--accent-green);
+  background: rgba(0,255,157,0.08);
+  border: 1px solid rgba(0,255,157,0.25);
+  border-radius: 100px; padding: 6px 14px;
+  margin-bottom: 28px;
+}
+
+.hero-badge::before {
+  content: '';
+  width: 6px; height: 6px;
+  border-radius: 50%;
+  background: var(--accent-green);
+  animation: pulse 2s ease infinite;
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: 0.5; transform: scale(0.8); }
+}
+
+.hero-title {
+  font-size: clamp(36px, 6vw, 64px);
+  font-weight: 700; line-height: 1.05;
+  margin-bottom: 12px;
+}
+
+.hero-title .accent { color: var(--accent-green); }
+.hero-title .dim { color: var(--text-muted); }
+
+.hero-terminal {
+  font-family: var(--mono);
+  font-size: clamp(18px, 2.5vw, 28px);
+  color: var(--text-secondary);
+  margin-bottom: 24px;
+  height: 2em;
+  overflow: hidden;
+}
+
+#typed-text { color: var(--accent-blue); }
+.cursor { display: inline-block; color: var(--accent-green); animation: blink 1s step-end infinite; }
+@keyframes blink { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+
+.hero-desc {
+  font-size: 17px;
+  color: var(--text-secondary);
+  max-width: 600px;
+  margin-bottom: 36px;
+  line-height: 1.7;
+}
+
+.hero-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 48px; }
+
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--accent-green); color: #000;
+  padding: 12px 24px; border-radius: var(--radius);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+  transition: all var(--transition); border: none; cursor: pointer;
+}
+.btn-primary:hover { background: var(--accent-green-dim); transform: translateY(-1px); box-shadow: var(--glow-green); }
+
+.btn-secondary {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: transparent; color: var(--text-primary);
+  padding: 12px 24px; border-radius: var(--radius);
+  font-weight: 600; font-size: 14px; text-decoration: none;
+  border: 1px solid var(--border-bright); cursor: pointer;
+  transition: all var(--transition);
+}
+.btn-secondary:hover { border-color: var(--accent-blue); color: var(--accent-blue); }
+
+.hero-stats {
+  display: flex; flex-wrap: wrap; gap: 32px;
+}
+.stat { }
+.stat-num { font-family: var(--mono); font-size: 28px; font-weight: 700; color: var(--text-primary); }
+.stat-label { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+
+/* COURSE ROADMAP */
+.roadmap {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.roadmap-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  cursor: pointer;
+  transition: all var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+
+.roadmap-card::before {
+  content: '';
+  position: absolute; top: 0; left: 0; right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent-green), var(--accent-blue));
+  transform: scaleX(0); transform-origin: left;
+  transition: transform 0.3s ease;
+}
+
+.roadmap-card:hover::before { transform: scaleX(1); }
+.roadmap-card:hover { border-color: var(--border-bright); transform: translateY(-2px); box-shadow: var(--shadow); }
+
+.roadmap-num {
+  font-family: var(--mono); font-size: 10px;
+  color: var(--accent-green); margin-bottom: 8px;
+}
+
+.roadmap-title { font-size: 13px; font-weight: 600; margin-bottom: 4px; }
+.roadmap-meta { font-size: 11px; color: var(--text-muted); }
+
+/* =============================================
+   CARDS & GRIDS
+============================================= */
+.cards-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all var(--transition);
+}
+.card:hover { border-color: var(--border-bright); box-shadow: var(--shadow); transform: translateY(-2px); }
+
+.card-icon {
+  width: 44px; height: 44px;
+  border-radius: var(--radius);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px;
+  margin-bottom: 14px;
+}
+
+.card-icon.green { background: rgba(0,255,157,0.1); }
+.card-icon.blue { background: rgba(77,159,255,0.1); }
+.card-icon.purple { background: rgba(168,85,247,0.1); }
+.card-icon.orange { background: rgba(249,115,22,0.1); }
+
+.card h3 { font-size: 15px; margin-bottom: 8px; }
+.card p { font-size: 13px; margin: 0; }
+
+/* DOWNLOAD CARDS */
+.download-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  transition: all var(--transition);
+}
+.download-card:hover { border-color: var(--accent-green); box-shadow: var(--glow-green); }
+
+.dl-header { display: flex; align-items: center; gap: 14px; margin-bottom: 16px; }
+.dl-logo {
+  width: 48px; height: 48px; border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 22px;
+}
+.dl-name { font-weight: 700; font-size: 16px; }
+.dl-version { font-size: 12px; color: var(--text-muted); font-family: var(--mono); }
+
+.dl-specs { margin: 16px 0; }
+.dl-spec-row {
+  display: flex; justify-content: space-between;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+}
+.dl-spec-row:last-child { border: none; }
+.dl-spec-label { color: var(--text-muted); }
+.dl-spec-val { font-family: var(--mono); color: var(--text-primary); }
+
+.btn-download {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%;
+  background: rgba(0,255,157,0.08);
+  border: 1px solid rgba(0,255,157,0.3);
+  color: var(--accent-green);
+  border-radius: var(--radius);
+  padding: 10px;
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+  transition: all var(--transition);
+}
+.btn-download:hover { background: rgba(0,255,157,0.15); }
+
+/* =============================================
+   STEP GUIDES
+============================================= */
+.steps-list { margin-top: 24px; }
+
+.step-item {
+  display: flex; gap: 20px;
+  margin-bottom: 24px;
+  position: relative;
+}
+
+.step-item:not(:last-child)::before {
+  content: '';
+  position: absolute;
+  left: 19px; top: 44px;
+  width: 2px;
+  height: calc(100% - 24px);
+  background: var(--border);
+}
+
+.step-num {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-family: var(--mono); font-size: 13px; font-weight: 700;
+  color: var(--accent-green); flex-shrink: 0;
+  position: relative; z-index: 1;
+}
+
+.step-body { flex: 1; padding-top: 8px; }
+.step-body h4 { font-size: 15px; margin-bottom: 6px; }
+.step-body p { font-size: 14px; margin: 0; }
+
+.step-box {
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-family: var(--mono); font-size: 13px;
+  color: var(--accent-green);
+  position: relative;
+}
+
+.step-warning {
+  background: rgba(249,115,22,0.08);
+  border: 1px solid rgba(249,115,22,0.25);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: #fb923c;
+}
+
+.step-tip {
+  background: rgba(0,255,157,0.06);
+  border: 1px solid rgba(0,255,157,0.2);
+  border-radius: var(--radius);
+  padding: 12px 16px;
+  margin-top: 10px;
+  font-size: 13px;
+  color: var(--accent-green);
+}
+
+/* VISUAL DIAGRAM BOXES */
+.diagram-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin: 24px 0;
+  overflow-x: auto;
+}
+
+.diagram-box h4 { text-align: center; margin-bottom: 20px; color: var(--text-muted); font-family: var(--mono); font-size: 12px; text-transform: uppercase; letter-spacing: 0.08em; }
+
+/* COMPARISON TABLE */
+.compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  margin-top: 20px;
+}
+
+.compare-table th {
+  background: var(--bg-elevated);
+  padding: 12px 16px;
+  text-align: left;
+  font-size: 12px;
+  font-family: var(--mono);
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  border-bottom: 2px solid var(--border);
+}
+
+.compare-table td {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--border);
+  color: var(--text-secondary);
+  vertical-align: top;
+}
+
+.compare-table tr:hover td { background: var(--bg-elevated); }
+.compare-table .good { color: var(--accent-green); }
+.compare-table .warn { color: var(--accent-orange); }
+
+/* ACCORDION / FAQ */
+.accordion { margin-top: 16px; }
+
+.accordion-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  margin-bottom: 8px;
+  overflow: hidden;
+  transition: border-color 0.2s;
+}
+
+.accordion-item.open { border-color: var(--border-bright); }
+
+.accordion-header {
+  padding: 16px 20px;
+  cursor: pointer;
+  display: flex; align-items: center; justify-content: space-between;
+  font-size: 14px; font-weight: 500;
+  user-select: none;
+  transition: background 0.2s;
+}
+
+.accordion-header:hover { background: var(--bg-elevated); }
+
+.accordion-icon {
+  width: 20px; height: 20px;
+  border-radius: 50%;
+  background: var(--bg-elevated);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 12px; flex-shrink: 0;
+  transition: transform 0.2s, background 0.2s;
+}
+.accordion-item.open .accordion-icon { transform: rotate(45deg); background: var(--accent-green); border-color: var(--accent-green); color: #000; }
+
+.accordion-body {
+  max-height: 0;
+  overflow: hidden;
+  transition: max-height 0.3s ease, padding 0.3s ease;
+}
+.accordion-body-inner {
+  padding: 0 20px 16px;
+  font-size: 14px;
+  color: var(--text-secondary);
+}
+
+.accordion-item.open .accordion-body { max-height: 600px; }
+
+/* QUIZ */
+.quiz-container {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 28px;
+  margin-top: 24px;
+}
+
+.quiz-question { font-size: 16px; font-weight: 600; margin-bottom: 16px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
+
+.quiz-option {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  cursor: pointer;
+  transition: all var(--transition);
+  font-size: 14px;
+}
+.quiz-option:hover { border-color: var(--accent-blue); background: rgba(77,159,255,0.05); }
+.quiz-option.correct { border-color: var(--accent-green); background: rgba(0,255,157,0.08); color: var(--accent-green); }
+.quiz-option.wrong { border-color: var(--accent-red); background: rgba(239,68,68,0.08); color: #f87171; }
+
+.quiz-option-marker {
+  width: 24px; height: 24px; border-radius: 50%;
+  border: 2px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 11px; font-family: var(--mono); flex-shrink: 0;
+}
+
+.quiz-feedback {
+  margin-top: 16px; padding: 12px 16px;
+  border-radius: var(--radius);
+  font-size: 14px; display: none;
+}
+.quiz-feedback.show { display: block; }
+.quiz-feedback.correct { background: rgba(0,255,157,0.08); border: 1px solid rgba(0,255,157,0.25); color: var(--accent-green); }
+.quiz-feedback.wrong { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.25); color: #f87171; }
+
+.quiz-next {
+  margin-top: 16px;
+  display: none;
+}
+.quiz-next.show { display: flex; gap: 10px; }
+
+/* BADGE */
+.badge-grid { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
+
+.badge {
+  display: flex; align-items: center; gap: 10px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  border-radius: var(--radius); padding: 10px 14px;
+  font-size: 13px; color: var(--text-muted);
+  transition: all var(--transition);
+}
+.badge.earned {
+  border-color: var(--accent-green);
+  color: var(--text-primary);
+  background: rgba(0,255,157,0.06);
+}
+.badge-icon { font-size: 18px; }
+
+/* NETWORKING SVG */
+.net-diagram { margin: 20px 0; }
+
+/* SEARCH */
+.search-box {
+  position: relative; margin-bottom: 20px;
+}
+.search-input {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 10px 16px 10px 40px;
+  color: var(--text-primary);
+  font-size: 14px;
+  outline: none;
+  transition: border-color var(--transition);
+}
+.search-input::placeholder { color: var(--text-muted); }
+.search-input:focus { border-color: var(--accent-blue); }
+.search-icon { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-muted); }
+
+/* SYSTEM REQ TABLE */
+.req-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  margin: 20px 0;
+}
+
+.req-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+}
+.req-card h4 { font-size: 13px; color: var(--text-muted); font-family: var(--mono); text-transform: uppercase; margin-bottom: 12px; }
+.req-row { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 13px; }
+.req-row:last-child { border: none; }
+.req-row .req-key { color: var(--text-muted); }
+.req-row .req-val { font-family: var(--mono); color: var(--text-primary); font-size: 12px; }
+
+/* TERMINAL SNIPPET */
+.terminal {
+  background: #0d1117;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  font-family: var(--mono);
+  font-size: 13px;
+  margin: 12px 0;
+  overflow-x: auto;
+}
+.terminal .prompt { color: var(--accent-green); }
+.terminal .cmd { color: var(--text-primary); }
+.terminal .out { color: var(--text-muted); }
+
+/* CALLOUT */
+.callout {
+  border-radius: var(--radius);
+  padding: 16px 20px;
+  margin: 16px 0;
+  display: flex; gap: 12px;
+  font-size: 14px;
+}
+.callout.info { background: rgba(77,159,255,0.08); border: 1px solid rgba(77,159,255,0.2); color: #93c5fd; }
+.callout.warn { background: rgba(249,115,22,0.08); border: 1px solid rgba(249,115,22,0.2); color: #fdba74; }
+.callout.danger { background: rgba(239,68,68,0.08); border: 1px solid rgba(239,68,68,0.2); color: #fca5a5; }
+.callout.success { background: rgba(0,255,157,0.06); border: 1px solid rgba(0,255,157,0.2); color: var(--accent-green); }
+.callout-icon { font-size: 18px; flex-shrink: 0; }
+.callout-body { flex: 1; }
+.callout-body strong { display: block; font-weight: 600; margin-bottom: 4px; }
+
+/* LAB PROJECT */
+.lab-challenge {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 24px;
+  margin-bottom: 16px;
+  transition: all var(--transition);
+}
+.lab-challenge:hover { border-color: var(--accent-purple); }
+.lab-challenge-header { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.lab-difficulty {
+  font-family: var(--mono); font-size: 10px; padding: 2px 8px;
+  border-radius: 4px; text-transform: uppercase;
+}
+.difficulty-easy { background: rgba(0,255,157,0.1); color: var(--accent-green); }
+.difficulty-medium { background: rgba(249,115,22,0.1); color: #fb923c; }
+.difficulty-hard { background: rgba(239,68,68,0.1); color: #f87171; }
+
+.lab-checklist { list-style: none; margin: 12px 0; }
+.lab-checklist li {
+  padding: 6px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 14px;
+  color: var(--text-secondary);
+  display: flex; align-items: center; gap: 10px;
+  cursor: pointer;
+}
+.lab-checklist li:last-child { border: none; }
+.lab-checklist li.done { color: var(--accent-green); text-decoration: line-through; }
+.lab-check { width: 16px; height: 16px; border-radius: 4px; border: 2px solid var(--border); display: inline-block; flex-shrink: 0; transition: all var(--transition); }
+.lab-checklist li.done .lab-check { background: var(--accent-green); border-color: var(--accent-green); }
+
+/* MOBILE OVERLAY */
+.sidebar-overlay {
+  display: none;
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.7);
+  z-index: 99;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  .sidebar { transform: translateX(calc(-1 * var(--sidebar-w))); }
+  .sidebar.open { transform: translateX(0); }
+  .main-content { margin-left: 0; }
+  .hamburger { display: flex; }
+  .sidebar-overlay.show { display: block; }
+  .module-section { padding: 40px 24px; }
+  .hero-inner { padding: 60px 24px; }
+  .topbar { padding: 12px 20px; }
+  .req-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 600px) {
+  .cards-grid { grid-template-columns: 1fr; }
+  .roadmap { grid-template-columns: 1fr 1fr; }
+  .hero-stats { gap: 20px; }
+}
+
+/* ANIMATIONS */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.animate-in { animation: fadeInUp 0.5s ease forwards; }
+
+/* SCROLLBAR */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: var(--bg-primary); }
+::-webkit-scrollbar-thumb { background: var(--border-bright); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+
+/* QUIZ SCORE */
+.score-display {
+  text-align: center;
+  padding: 24px;
+  background: var(--bg-elevated);
+  border-radius: var(--radius-lg);
+  margin-top: 16px;
+}
+.score-num { font-family: var(--mono); font-size: 48px; font-weight: 700; color: var(--accent-green); }
+.score-label { font-size: 14px; color: var(--text-muted); margin-top: 4px; }
+
+/* MODULE HEADING with line */
+.module-header {
+  display: flex; align-items: center; gap: 16px;
+  margin-bottom: 32px;
+}
+.module-icon-large {
+  width: 52px; height: 52px; border-radius: 12px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 24px; flex-shrink: 0;
+}
+
+/* HIGHLIGHT */
+mark {
+  background: rgba(0,255,157,0.2);
+  color: var(--accent-green);
+  border-radius: 3px;
+  padding: 1px 4px;
+}
+
+/* DIVIDER */
+.divider { height: 1px; background: var(--border); margin: 32px 0; }
+
+/* VM architecture svg styling */
+svg text { font-family: var(--mono); }
+
+.hidden { display: none !important; }
+
+/* Label badges */
+.tag {
+  display: inline-block;
+  font-family: var(--mono); font-size: 11px;
+  padding: 2px 8px; border-radius: 4px;
+  background: var(--bg-elevated); color: var(--text-muted);
+  margin-right: 4px; margin-bottom: 4px;
+}
+.tag.vbox { background: rgba(77,159,255,0.1); color: var(--accent-blue); }
+.tag.vmware { background: rgba(168,85,247,0.1); color: var(--accent-purple); }
+.tag.kali { background: rgba(0,255,157,0.08); color: var(--accent-green); }
+.tag.parrot { background: rgba(249,115,22,0.08); color: #fb923c; }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR OVERLAY -->
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
+
+<div class="app-wrapper">
+
+<!-- SIDEBAR -->
+<nav class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <a class="logo-mark" href="#home">
+      <div class="logo-icon">CL</div>
+      <div>
+        <div class="logo-text">CyberLab Academy</div>
+        <div class="logo-sub">v2025.1</div>
+      </div>
+    </a>
+  </div>
+
+  <div class="sidebar-progress">
+    <div class="progress-label">
+      <span>Course Progress</span>
+      <span id="progressPct">0%</span>
+    </div>
+    <div class="progress-bar">
+      <div class="progress-fill" id="progressFill" style="width:0%"></div>
+    </div>
+  </div>
+
+  <div class="sidebar-nav">
+    <div class="nav-section-label">Start Here</div>
+    <a class="nav-item active" href="#home" data-section="home">
+      <span class="nav-num">00</span>
+      <span class="nav-dot"></span>
+      Overview
+    </a>
+
+    <div class="nav-section-label">Foundation</div>
+    <a class="nav-item" href="#module1" data-section="module1">
+      <span class="nav-num">01</span>
+      <span class="nav-dot"></span>
+      Virtualization Basics
+    </a>
+    <a class="nav-item" href="#module2" data-section="module2">
+      <span class="nav-num">02</span>
+      <span class="nav-dot"></span>
+      Required Downloads
+    </a>
+
+    <div class="nav-section-label">Setup</div>
+    <a class="nav-item" href="#module3" data-section="module3">
+      <span class="nav-num">03</span>
+      <span class="nav-dot"></span>
+      Install VirtualBox
+    </a>
+    <a class="nav-item" href="#module4" data-section="module4">
+      <span class="nav-num">04</span>
+      <span class="nav-dot"></span>
+      Install VMware
+    </a>
+
+    <div class="nav-section-label">Kali Linux</div>
+    <a class="nav-item" href="#module5" data-section="module5">
+      <span class="nav-num">05</span>
+      <span class="nav-dot"></span>
+      Kali on VirtualBox
+    </a>
+    <a class="nav-item" href="#module6" data-section="module6">
+      <span class="nav-num">06</span>
+      <span class="nav-dot"></span>
+      Kali on VMware
+    </a>
+
+    <div class="nav-section-label">Parrot OS</div>
+    <a class="nav-item" href="#module7" data-section="module7">
+      <span class="nav-num">07</span>
+      <span class="nav-dot"></span>
+      Parrot on VirtualBox
+    </a>
+    <a class="nav-item" href="#module8" data-section="module8">
+      <span class="nav-num">08</span>
+      <span class="nav-dot"></span>
+      Parrot on VMware
+    </a>
+
+    <div class="nav-section-label">Advanced</div>
+    <a class="nav-item" href="#module9" data-section="module9">
+      <span class="nav-num">09</span>
+      <span class="nav-dot"></span>
+      Post-Install Setup
+    </a>
+    <a class="nav-item" href="#module10" data-section="module10">
+      <span class="nav-num">10</span>
+      <span class="nav-dot"></span>
+      Networking Modes
+    </a>
+    <a class="nav-item" href="#module11" data-section="module11">
+      <span class="nav-num">11</span>
+      <span class="nav-dot"></span>
+      Troubleshooting
+    </a>
+    <a class="nav-item" href="#module12" data-section="module12">
+      <span class="nav-num">12</span>
+      <span class="nav-dot"></span>
+      Lab Project
+    </a>
+  </div>
+</nav>
+
+<!-- MAIN -->
+<main class="main-content">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-left">
+      <button class="hamburger" onclick="toggleSidebar()">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor">
+          <rect y="3" width="20" height="2" rx="1"/>
+          <rect y="9" width="20" height="2" rx="1"/>
+          <rect y="15" width="20" height="2" rx="1"/>
+        </svg>
+      </button>
+      <div class="breadcrumb" id="breadcrumb">CyberLab Academy / <span>Overview</span></div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn-icon" onclick="toggleTheme()" title="Toggle dark/light mode">
+        <span id="themeIcon">☀️</span>
+        <span>Mode</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- =================== HERO =================== -->
+  <section id="home" class="module-section" style="max-width:none; padding:0; border:none;">
+    <div class="hero-bg"></div>
+    <div class="hero-grid"></div>
+    <div class="hero-inner">
+      <div class="hero-badge">Free Beginner Bootcamp · Self-paced</div>
+      <h1 class="hero-title">
+        Build Your Own<br>
+        <span class="accent">Cybersecurity Lab</span><br>
+        <span class="dim">from Zero.</span>
+      </h1>
+      <div class="hero-terminal">
+        $ <span id="typed-text"></span><span class="cursor">▋</span>
+      </div>
+      <p class="hero-desc">
+        A complete, beginner-friendly course teaching you to install <strong>Kali Linux</strong> and <strong>Parrot OS</strong> on both <strong>VirtualBox</strong> and <strong>VMware</strong>. No prior Linux or cybersecurity experience needed.
+      </p>
+      <div class="hero-actions">
+        <a href="#module1" class="btn-primary">
+          🚀 Start Learning
+        </a>
+        <a href="#module12" class="btn-secondary">
+          🧪 Jump to Lab Project
+        </a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat">
+          <div class="stat-num">12</div>
+          <div class="stat-label">Modules</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">4</div>
+          <div class="stat-label">Install Guides</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">∞</div>
+          <div class="stat-label">Free Access</div>
+        </div>
+        <div class="stat">
+          <div class="stat-num">0</div>
+          <div class="stat-label">Prerequisites</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ROADMAP -->
+    <div style="padding: 0 48px 64px; max-width: 1000px; position:relative; z-index:1;">
+      <div class="section-tag">📍 Course Roadmap</div>
+      <h2>What you'll learn</h2>
+      <div class="roadmap">
+        <div class="roadmap-card" onclick="scrollTo('#module1')">
+          <div class="roadmap-num">01</div>
+          <div class="roadmap-title">Virtualization Basics</div>
+          <div class="roadmap-meta">~15 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module2')">
+          <div class="roadmap-num">02</div>
+          <div class="roadmap-title">Required Downloads</div>
+          <div class="roadmap-meta">~10 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module3')">
+          <div class="roadmap-num">03</div>
+          <div class="roadmap-title">Install VirtualBox</div>
+          <div class="roadmap-meta">~20 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module4')">
+          <div class="roadmap-num">04</div>
+          <div class="roadmap-title">Install VMware</div>
+          <div class="roadmap-meta">~15 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module5')">
+          <div class="roadmap-num">05</div>
+          <div class="roadmap-title">Kali on VirtualBox</div>
+          <div class="roadmap-meta">~45 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module6')">
+          <div class="roadmap-num">06</div>
+          <div class="roadmap-title">Kali on VMware</div>
+          <div class="roadmap-meta">~40 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module7')">
+          <div class="roadmap-num">07</div>
+          <div class="roadmap-title">Parrot on VirtualBox</div>
+          <div class="roadmap-meta">~40 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module8')">
+          <div class="roadmap-num">08</div>
+          <div class="roadmap-title">Parrot on VMware</div>
+          <div class="roadmap-meta">~35 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module9')">
+          <div class="roadmap-num">09</div>
+          <div class="roadmap-title">Post-Install Setup</div>
+          <div class="roadmap-meta">~30 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module10')">
+          <div class="roadmap-num">10</div>
+          <div class="roadmap-title">Networking Modes</div>
+          <div class="roadmap-meta">~20 min</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module11')">
+          <div class="roadmap-num">11</div>
+          <div class="roadmap-title">Troubleshooting</div>
+          <div class="roadmap-meta">Reference</div>
+        </div>
+        <div class="roadmap-card" onclick="scrollTo('#module12')">
+          <div class="roadmap-num">12</div>
+          <div class="roadmap-title">Lab Project</div>
+          <div class="roadmap-meta">~2 hrs</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== MODULE 1 =================== -->
+  <section id="module1" class="module-section">
+    <div class="section-tag">Module 01</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(0,255,157,0.1)">🖥️</div>
+      <div>
+        <h2 style="margin:0">Introduction to Virtualization</h2>
+        <p style="margin:0;font-size:13px">Understand the core concepts before you install anything.</p>
+      </div>
+    </div>
+
+    <h3>What is a Virtual Machine?</h3>
+    <p>Think of a <mark>virtual machine (VM)</mark> as a computer inside your computer. It's a software-based simulation of a real computer that runs in a window on your existing machine. You can install a completely different operating system in it, run programs, and even break things — all without affecting your real system.</p>
+    <p><strong>Analogy:</strong> Imagine a glass box inside your room. Inside the glass box is a miniature room with its own desk, chair, and computer. Whatever happens inside the box doesn't affect the real room. That's a virtual machine.</p>
+
+    <!-- SVG: VM Architecture -->
+    <div class="diagram-box">
+      <h4>VM Architecture Diagram</h4>
+      <svg viewBox="0 0 700 360" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:700px;display:block;margin:auto;">
+        <defs>
+          <linearGradient id="g1" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00ff9d" stop-opacity="0.2"/>
+            <stop offset="100%" stop-color="#4d9fff" stop-opacity="0.1"/>
+          </linearGradient>
+        </defs>
+        <!-- Hardware Layer -->
+        <rect x="20" y="300" width="660" height="44" rx="8" fill="#141c30" stroke="#1e2d4a" stroke-width="1.5"/>
+        <text x="350" y="327" text-anchor="middle" fill="#64748b" font-size="13" font-family="JetBrains Mono, monospace">Physical Hardware (CPU, RAM, Disk, Network Card)</text>
+
+        <!-- Host OS -->
+        <rect x="20" y="240" width="660" height="48" rx="8" fill="#1a2440" stroke="#2a3f5f" stroke-width="1.5"/>
+        <text x="350" y="269" text-anchor="middle" fill="#94a3b8" font-size="13" font-family="JetBrains Mono, monospace">Host Operating System (Windows / macOS / Linux)</text>
+
+        <!-- Hypervisor -->
+        <rect x="20" y="184" width="660" height="44" rx="8" fill="url(#g1)" stroke="#00ff9d" stroke-width="1.5"/>
+        <text x="350" y="211" text-anchor="middle" fill="#00ff9d" font-size="13" font-family="JetBrains Mono, monospace">Hypervisor — VirtualBox or VMware</text>
+
+        <!-- VM 1 -->
+        <rect x="30" y="40" width="300" height="132" rx="8" fill="#141c30" stroke="#4d9fff" stroke-width="1.5"/>
+        <text x="180" y="68" text-anchor="middle" fill="#4d9fff" font-size="12" font-family="JetBrains Mono, monospace" font-weight="bold">Virtual Machine 1</text>
+        <rect x="50" y="78" width="260" height="36" rx="6" fill="#1a2440" stroke="#1e2d4a"/>
+        <text x="180" y="101" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">Kali Linux (Guest OS)</text>
+        <rect x="50" y="124" width="120" height="34" rx="5" fill="#0f1628" stroke="#1e2d4a"/>
+        <text x="110" y="146" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">Virtual CPU</text>
+        <rect x="190" y="124" width="120" height="34" rx="5" fill="#0f1628" stroke="#1e2d4a"/>
+        <text x="250" y="146" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">Virtual RAM</text>
+
+        <!-- VM 2 -->
+        <rect x="370" y="40" width="300" height="132" rx="8" fill="#141c30" stroke="#f97316" stroke-width="1.5"/>
+        <text x="520" y="68" text-anchor="middle" fill="#f97316" font-size="12" font-family="JetBrains Mono, monospace" font-weight="bold">Virtual Machine 2</text>
+        <rect x="390" y="78" width="260" height="36" rx="6" fill="#1a2440" stroke="#1e2d4a"/>
+        <text x="520" y="101" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">Parrot OS (Guest OS)</text>
+        <rect x="390" y="124" width="120" height="34" rx="5" fill="#0f1628" stroke="#1e2d4a"/>
+        <text x="450" y="146" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">Virtual CPU</text>
+        <rect x="530" y="124" width="120" height="34" rx="5" fill="#0f1628" stroke="#1e2d4a"/>
+        <text x="590" y="146" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">Virtual RAM</text>
+
+        <!-- Arrows -->
+        <line x1="180" y1="184" x2="180" y2="172" stroke="#1e2d4a" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="520" y1="184" x2="520" y2="172" stroke="#1e2d4a" stroke-width="2" stroke-dasharray="4,3"/>
+        <line x1="350" y1="240" x2="350" y2="228" stroke="#1e2d4a" stroke-width="2"/>
+        <line x1="350" y1="300" x2="350" y2="288" stroke="#1e2d4a" stroke-width="2"/>
+      </svg>
+    </div>
+
+    <h3>Host OS vs Guest OS</h3>
+    <table class="compare-table">
+      <thead>
+        <tr>
+          <th>Term</th>
+          <th>What it is</th>
+          <th>Example</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Host OS</strong></td>
+          <td>The operating system already installed on your physical computer</td>
+          <td>Windows 11, macOS Sonoma</td>
+        </tr>
+        <tr>
+          <td><strong>Guest OS</strong></td>
+          <td>The operating system running inside the virtual machine</td>
+          <td>Kali Linux, Parrot OS</td>
+        </tr>
+        <tr>
+          <td><strong>Hypervisor</strong></td>
+          <td>The software that creates and runs virtual machines</td>
+          <td>VirtualBox, VMware Workstation</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <h3 style="margin-top:32px">Why do cybersecurity professionals use VMs?</h3>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon green">🛡️</div>
+        <h3>Safe Isolation</h3>
+        <p>Test malware, run exploits, and practice hacking techniques without risking your real computer. If something breaks, just delete the VM.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">📸</div>
+        <h3>Snapshots</h3>
+        <p>Take a "snapshot" (saved state) before experimenting. If anything goes wrong, restore the snapshot in seconds like turning back time.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">🔁</div>
+        <h3>Multiple OS</h3>
+        <p>Run Kali Linux and Parrot OS side-by-side on one computer. Great for practicing attack and defense scenarios simultaneously.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon orange">🌐</div>
+        <h3>Network Labs</h3>
+        <p>Create isolated virtual networks between VMs to simulate real enterprise environments safely inside your laptop.</p>
+      </div>
+    </div>
+
+    <!-- QUIZ 1 -->
+    <div class="divider"></div>
+    <div class="section-tag">✅ Knowledge Check</div>
+    <div class="quiz-container" id="quiz1">
+      <div class="quiz-question">What is the operating system installed on your physical computer called?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQuiz('quiz1', this, false)">
+          <div class="quiz-option-marker">A</div>
+          Guest OS
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz1', this, true)">
+          <div class="quiz-option-marker">B</div>
+          Host OS
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz1', this, false)">
+          <div class="quiz-option-marker">C</div>
+          Hypervisor
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz1', this, false)">
+          <div class="quiz-option-marker">D</div>
+          Virtual Machine
+        </div>
+      </div>
+      <div class="quiz-feedback" id="quiz1-feedback"></div>
+      <div class="quiz-next" id="quiz1-next">
+        <button class="btn-primary" onclick="markComplete('module1'); scrollToNext('#module2')">Next Module →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== MODULE 2 =================== -->
+  <section id="module2" class="module-section">
+    <div class="section-tag">Module 02</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(77,159,255,0.1)">📥</div>
+      <div>
+        <h2 style="margin:0">Required Downloads</h2>
+        <p style="margin:0;font-size:13px">Everything you need before starting any installation.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">
+        <strong>Download all files before you begin.</strong>
+        The ISO files for Kali and Parrot are large (3–4 GB each). Start downloads now and continue reading while they complete.
+      </div>
+    </div>
+
+    <div class="req-grid" style="margin-bottom:32px;">
+      <div class="req-card">
+        <h4>Minimum System Requirements</h4>
+        <div class="req-row"><span class="req-key">CPU</span><span class="req-val">64-bit, 2 cores</span></div>
+        <div class="req-row"><span class="req-key">RAM</span><span class="req-val">8 GB (16 GB recommended)</span></div>
+        <div class="req-row"><span class="req-key">Storage</span><span class="req-val">50 GB free disk space</span></div>
+        <div class="req-row"><span class="req-key">Virtualization</span><span class="req-val">VT-x / AMD-V enabled</span></div>
+      </div>
+      <div class="req-card">
+        <h4>Recommended Setup</h4>
+        <div class="req-row"><span class="req-key">CPU</span><span class="req-val">4+ cores</span></div>
+        <div class="req-row"><span class="req-key">RAM</span><span class="req-val">16–32 GB</span></div>
+        <div class="req-row"><span class="req-key">Storage</span><span class="req-val">100 GB SSD</span></div>
+        <div class="req-row"><span class="req-key">Network</span><span class="req-val">Broadband internet</span></div>
+      </div>
+    </div>
+
+    <h3>Download Packages</h3>
+    <div class="cards-grid">
+      <div class="download-card">
+        <div class="dl-header">
+          <div class="dl-logo" style="background:rgba(77,159,255,0.1);font-size:26px;">📦</div>
+          <div>
+            <div class="dl-name">Oracle VirtualBox</div>
+            <div class="dl-version">v7.0.x (Latest)</div>
+          </div>
+        </div>
+        <div class="dl-specs">
+          <div class="dl-spec-row"><span class="dl-spec-label">Platform</span><span class="dl-spec-val">Windows / macOS / Linux</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Size</span><span class="dl-spec-val">~100 MB</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Cost</span><span class="dl-spec-val">Free & Open Source</span></div>
+        </div>
+        <a class="btn-download" href="https://www.virtualbox.org/wiki/Downloads" target="_blank">
+          ⬇ Download VirtualBox
+        </a>
+      </div>
+
+      <div class="download-card">
+        <div class="dl-header">
+          <div class="dl-logo" style="background:rgba(168,85,247,0.1);font-size:26px;">⚙️</div>
+          <div>
+            <div class="dl-name">VMware Workstation Pro</div>
+            <div class="dl-version">v17.x / Free for Personal Use</div>
+          </div>
+        </div>
+        <div class="dl-specs">
+          <div class="dl-spec-row"><span class="dl-spec-label">Platform</span><span class="dl-spec-val">Windows / Linux</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Size</span><span class="dl-spec-val">~600 MB</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Cost</span><span class="dl-spec-val">Free (personal use)</span></div>
+        </div>
+        <a class="btn-download" href="https://www.vmware.com/products/workstation-pro/workstation-pro-evaluation.html" target="_blank">
+          ⬇ Download VMware
+        </a>
+      </div>
+
+      <div class="download-card">
+        <div class="dl-header">
+          <div class="dl-logo" style="background:rgba(0,255,157,0.1);font-size:26px;">🐉</div>
+          <div>
+            <div class="dl-name">Kali Linux ISO</div>
+            <div class="dl-version">2024.x (64-bit)</div>
+          </div>
+        </div>
+        <div class="dl-specs">
+          <div class="dl-spec-row"><span class="dl-spec-label">Edition</span><span class="dl-spec-val">Installer / Bare Metal</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Size</span><span class="dl-spec-val">~3.7 GB</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">SHA256</span><span class="dl-spec-val">verify on site</span></div>
+        </div>
+        <a class="btn-download" href="https://www.kali.org/get-kali/#kali-installer-images" target="_blank">
+          ⬇ Download Kali Linux
+        </a>
+      </div>
+
+      <div class="download-card">
+        <div class="dl-header">
+          <div class="dl-logo" style="background:rgba(249,115,22,0.1);font-size:26px;">🦜</div>
+          <div>
+            <div class="dl-name">Parrot OS ISO</div>
+            <div class="dl-version">Security Edition (64-bit)</div>
+          </div>
+        </div>
+        <div class="dl-specs">
+          <div class="dl-spec-row"><span class="dl-spec-label">Edition</span><span class="dl-spec-val">Security / Home</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">Size</span><span class="dl-spec-val">~3.0 GB</span></div>
+          <div class="dl-spec-row"><span class="dl-spec-label">SHA256</span><span class="dl-spec-val">verify on site</span></div>
+        </div>
+        <a class="btn-download" href="https://parrotsec.org/download/" target="_blank">
+          ⬇ Download Parrot OS
+        </a>
+      </div>
+    </div>
+
+    <div class="callout warn" style="margin-top:24px;">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body">
+        <strong>Enable Virtualization in BIOS</strong>
+        Before installing any hypervisor, make sure <mark>VT-x</mark> (Intel) or <mark>AMD-V</mark> (AMD) is enabled in your BIOS/UEFI. Restart your PC and press DEL/F2 during boot to access BIOS settings. Look for "Virtualization Technology" and enable it.
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module2'); scrollToNext('#module3')">
+      I've started my downloads → Continue
+    </button>
+  </section>
+
+  <!-- =================== MODULE 3 =================== -->
+  <section id="module3" class="module-section">
+    <div class="section-tag">Module 03</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(77,159,255,0.1)">📦</div>
+      <div>
+        <h2 style="margin:0">Installing Oracle VirtualBox</h2>
+        <p style="margin:0;font-size:13px">Set up your first hypervisor step by step.</p>
+      </div>
+    </div>
+
+    <p>VirtualBox is free, open-source, and works on Windows, macOS, and Linux. It's the best starting point for beginners.</p>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Download the Installer</h4>
+          <p>Go to <strong>virtualbox.org</strong> and click "Downloads". Under "VirtualBox platform packages", click your operating system (Windows hosts, macOS hosts, etc.).</p>
+          <div class="step-tip">💡 Also download the <strong>VirtualBox Extension Pack</strong> from the same page. You'll need it for USB 2.0/3.0 support.</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Run the Installer (Windows)</h4>
+          <p>Double-click the downloaded <code>.exe</code> file. You'll see the VirtualBox Setup Wizard.</p>
+          <div class="step-box">VirtualBox-7.x.x-Win.exe → Right-click → Run as Administrator</div>
+          <div class="step-warning">⚠️ Windows may show a User Account Control (UAC) prompt. Click "Yes" to allow installation.</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Setup Wizard: Welcome Screen</h4>
+          <p>Click <strong>Next</strong> on the Welcome screen. Leave all default options selected — they're already optimized for most users.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Choose Components</h4>
+          <p>Keep all checkboxes selected. This includes VirtualBox Application, VirtualBox Networking, and USB Support.</p>
+          <div class="step-tip">💡 The default install location (C:\Program Files\Oracle\VirtualBox) is fine for most users.</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Network Interface Warning</h4>
+          <p>You'll see a warning: <em>"Warning: Network Interfaces — Installing the Oracle VirtualBox will temporarily disconnect you from the network."</em></p>
+          <div class="step-warning">⚠️ This is normal. Your internet will come back immediately after the installer finishes. Click Yes to continue.</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Install & Wait</h4>
+          <p>Click <strong>Install</strong>. The installation takes 1–3 minutes. If asked to install device drivers, always click "Install".</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Install Extension Pack</h4>
+          <p>After VirtualBox opens, go to <strong>File → Preferences → Extensions</strong>. Click the "+" icon and select the Extension Pack file you downloaded.</p>
+          <div class="step-box">File → Preferences → Extensions → Add (+) → Select .vbox-extpack file</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h4>Verify Installation</h4>
+          <p>VirtualBox should open with the Manager window. You'll see an empty list (no VMs yet). If it opens — success!</p>
+          <div class="step-tip">✅ Go to Help → About VirtualBox to confirm the version number.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:32px;">Common Mistakes & Fixes</h3>
+    <div class="accordion">
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❌ "Kernel driver not installed (rc=-1908)" error on startup</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            This happens on Linux hosts. Run: <br>
+            <div class="terminal">
+              <span class="prompt">$</span> <span class="cmd">sudo apt install linux-headers-$(uname -r)</span><br>
+              <span class="prompt">$</span> <span class="cmd">sudo apt install virtualbox-dkms</span><br>
+              <span class="prompt">$</span> <span class="cmd">sudo modprobe vboxdrv</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❌ VirtualBox install fails on Windows</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Make sure you're running the installer as Administrator. Also temporarily disable antivirus software during installation, as some AV tools block VirtualBox drivers.
+          </div>
+        </div>
+      </div>
+      <div class="accordion-item">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>❌ Extension Pack install shows "Access denied"</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Close VirtualBox completely, then right-click it and choose "Run as Administrator". Try installing the Extension Pack again from File → Preferences → Extensions.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module3'); scrollToNext('#module4')">
+      VirtualBox Installed ✓ → Next Module
+    </button>
+  </section>
+
+  <!-- =================== MODULE 4 =================== -->
+  <section id="module4" class="module-section">
+    <div class="section-tag">Module 04</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(168,85,247,0.1)">⚙️</div>
+      <div>
+        <h2 style="margin:0">Installing VMware Workstation</h2>
+        <p style="margin:0;font-size:13px">The professional's choice for virtual machine performance.</p>
+      </div>
+    </div>
+
+    <p>VMware Workstation Pro is now free for personal use (since May 2024). It offers better performance and more features than VirtualBox for serious lab work.</p>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">
+        <strong>VMware Player vs Workstation Pro</strong>
+        Both are now free. Workstation Pro is recommended — it includes snapshot management, cloning, and advanced networking features you'll need for the lab.
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Download from Broadcom</h4>
+          <p>Go to <strong>vmware.com</strong> and navigate to VMware Workstation Pro. You'll need to create a free Broadcom account to download it.</p>
+          <div class="step-warning">⚠️ The download page moved to Broadcom's portal in 2024. Search "VMware Workstation Pro free download 2024" if the direct link has changed.</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Run the Installer (Windows)</h4>
+          <p>Double-click the downloaded <code>.exe</code> and allow UAC. The Setup Wizard will launch.</p>
+          <div class="step-box">VMware-workstation-full-17.x.x.exe → Run as Administrator</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>License Agreement</h4>
+          <p>Accept the End User License Agreement and click Next.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Custom Setup Options</h4>
+          <p>You'll see options for installation path and optional features. Keep defaults and ensure these are checked:</p>
+          <div class="step-box">☑ Enhanced Keyboard Driver (for VM keyboard input)<br>☑ Add VMware Workstation console tools to system PATH</div>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>User Experience Settings</h4>
+          <p>You'll be asked about sending usage data. Uncheck both options if you prefer privacy, then click Next.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Shortcuts</h4>
+          <p>Keep both "Desktop" and "Start Menu Programs Folder" shortcuts checked. Click Next.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Install</h4>
+          <p>Click Install and wait 3–5 minutes. The installer will configure VMware's network adapters and kernel drivers.</p>
+        </div>
+      </div>
+
+      <div class="step-item">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h4>License Key</h4>
+          <p>When asked for a license key, select <strong>"Use VMware Workstation for Personal Use"</strong> to use it free. No key is needed.</p>
+          <div class="step-tip">✅ After finishing, you'll see the VMware Workstation main window. If it opens — you're done!</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px;">VirtualBox vs VMware — Quick Comparison</h3>
+    <table class="compare-table">
+      <thead>
+        <tr><th>Feature</th><th>VirtualBox</th><th>VMware Workstation</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>Cost</td><td class="good">Free & Open Source</td><td class="good">Free (personal)</td></tr>
+        <tr><td>Performance</td><td>Good</td><td class="good">Excellent</td></tr>
+        <tr><td>Snapshots</td><td class="good">Yes</td><td class="good">Yes (advanced)</td></tr>
+        <tr><td>3D Graphics</td><td>Limited</td><td class="good">Better support</td></tr>
+        <tr><td>USB 3.0</td><td class="warn">Extension Pack needed</td><td class="good">Built-in</td></tr>
+        <tr><td>macOS Support</td><td class="good">Yes</td><td class="warn">Mac version discontinued</td></tr>
+        <tr><td>Best for</td><td>Beginners, cross-platform</td><td>Performance, labs</td></tr>
+      </tbody>
+    </table>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module4'); scrollToNext('#module5')">
+      VMware Installed ✓ → Next Module
+    </button>
+  </section>
+
+  <!-- =================== MODULE 5 =================== -->
+  <section id="module5" class="module-section">
+    <div class="section-tag">Module 05</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(0,255,157,0.1)">🐉</div>
+      <div>
+        <h2 style="margin:0">Installing Kali Linux on VirtualBox</h2>
+        <p style="margin:0;font-size:13px">Create your first cybersecurity VM from scratch.</p>
+      </div>
+    </div>
+
+    <p>Kali Linux is the industry-standard penetration testing operating system, packed with 600+ security tools. In this module, you'll create a Kali Linux VM in VirtualBox from the ISO you downloaded.</p>
+
+    <div class="callout success">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body">
+        <strong>Before you begin:</strong> Make sure your Kali Linux ISO file is downloaded and you know where it's saved (e.g., Downloads folder). VirtualBox must already be installed.
+      </div>
+    </div>
+
+    <h3>Phase 1: Create the Virtual Machine</h3>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Open VirtualBox Manager</h4>
+          <p>Launch VirtualBox. In the main window, click the blue <strong>"New"</strong> button in the toolbar.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Name and Operating System</h4>
+          <p>Fill in the details in the Create Virtual Machine dialog:</p>
+          <div class="step-box">
+            Name: Kali Linux 2024<br>
+            Folder: [default or choose your own]<br>
+            Type: Linux<br>
+            Version: Debian (64-bit)
+          </div>
+          <div class="step-tip">💡 VirtualBox may auto-detect the type if you type "Kali" in the name field.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Assign RAM (Memory Size)</h4>
+          <p>Slide to allocate memory. The green zone is safe; never use more than 50% of your total RAM.</p>
+          <div class="step-box">
+            Minimum: 2048 MB (2 GB)<br>
+            Recommended: 4096 MB (4 GB)<br>
+            Ideal: 8192 MB (8 GB) if you have 16GB+
+          </div>
+          <div class="step-warning">⚠️ Never allocate more than half your physical RAM. Your host OS needs memory too.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Create a Virtual Hard Disk</h4>
+          <p>Select <strong>"Create a virtual hard disk now"</strong> and click Create.</p>
+          <div class="step-box">
+            Hard disk file type: VDI (VirtualBox Disk Image)<br>
+            Storage: Dynamically allocated<br>
+            Size: 30 GB minimum / 50 GB recommended
+          </div>
+          <div class="step-tip">💡 "Dynamically allocated" means the file only grows as large as the data stored — it doesn't immediately take 50 GB from your drive.</div>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px;">Phase 2: Configure the VM</h3>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Boost CPU Cores</h4>
+          <p>With your Kali VM selected, click <strong>Settings → System → Processor</strong>. Increase CPUs to 2 or 4 for better performance.</p>
+          <div class="step-warning">⚠️ Only go up to half your physical CPU count. The bar will show a red zone — stay out of it.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Enable 3D Acceleration</h4>
+          <p>Go to <strong>Settings → Display → Screen</strong>. Set Video Memory to 128 MB and check <strong>Enable 3D Acceleration</strong>.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Attach the Kali ISO</h4>
+          <p>Go to <strong>Settings → Storage</strong>. Click the optical disc icon (💿) with a small "+" symbol. Select your downloaded Kali ISO file.</p>
+          <div class="step-box">Settings → Storage → Controller: IDE → Add Optical Drive → Choose Kali .iso</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h4>Enable Clipboard & Drag-Drop</h4>
+          <p>Go to <strong>Settings → General → Advanced</strong> and set both Shared Clipboard and Drag'n'Drop to <strong>Bidirectional</strong>.</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 style="margin-top:24px;">Phase 3: Install Kali Linux</h3>
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">9</div>
+        <div class="step-body">
+          <h4>Start the VM</h4>
+          <p>Double-click your Kali VM or press <strong>Start</strong>. It will boot from the ISO into the Kali installer menu.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">10</div>
+        <div class="step-body">
+          <h4>Select Installation Type</h4>
+          <p>Use arrow keys to select <strong>Graphical Install</strong> and press Enter. This gives you a user-friendly installer.</p>
+          <div class="step-tip">💡 "Graphical Install" and "Install" are both fine. Graphical is easier for beginners.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">11</div>
+        <div class="step-body">
+          <h4>Language, Location & Keyboard</h4>
+          <p>Select your language (English is recommended for learning), your country, and keyboard layout. Click Continue after each.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">12</div>
+        <div class="step-body">
+          <h4>Set Hostname & Domain</h4>
+          <p>The hostname is the VM's network name. Use something like <code>kali-lab</code>. Leave the domain blank.</p>
+          <div class="step-box">Hostname: kali-lab<br>Domain: (leave blank)</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">13</div>
+        <div class="step-body">
+          <h4>Create a User Account</h4>
+          <p>Enter your full name, username, and a strong password. Remember this password — you'll use it every time you log in.</p>
+          <div class="step-warning">⚠️ Do NOT use the same password as your real accounts. This is a lab environment, but good habits start now.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">14</div>
+        <div class="step-body">
+          <h4>Partition Disks</h4>
+          <p>Select <strong>"Guided - use entire disk"</strong>. Since this is a virtual disk (only exists inside VirtualBox), it's perfectly safe. It won't touch your real hard drive.</p>
+          <div class="step-box">Partitioning: Guided - use entire disk<br>Select the VDI disk → All files in one partition → Finish → Write changes: Yes</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">15</div>
+        <div class="step-body">
+          <h4>Software Selection</h4>
+          <p>Choose your desktop environment. <strong>XFCE</strong> is lightweight and recommended for VMs. Check the collections you want (default includes most tools).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">16</div>
+        <div class="step-body">
+          <h4>Install GRUB Bootloader</h4>
+          <p>When asked to install GRUB, select <strong>Yes</strong> and choose the virtual disk (e.g., /dev/sda).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">17</div>
+        <div class="step-body">
+          <h4>Installation Complete — Reboot</h4>
+          <p>Click <strong>Continue</strong>. The VM will reboot. VirtualBox will automatically eject the ISO. Kali Linux will boot to the login screen.</p>
+          <div class="step-tip">🎉 Enter your username and password to log in. Welcome to Kali Linux!</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quiz -->
+    <div class="divider"></div>
+    <div class="section-tag">✅ Knowledge Check</div>
+    <div class="quiz-container" id="quiz5">
+      <div class="quiz-question">When creating a virtual hard disk in VirtualBox, what does "Dynamically Allocated" mean?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQuiz('quiz5', this, false)">
+          <div class="quiz-option-marker">A</div>
+          The disk is created randomly each time
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz5', this, false)">
+          <div class="quiz-option-marker">B</div>
+          It takes up the full allocated size immediately
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz5', this, true)">
+          <div class="quiz-option-marker">C</div>
+          The file grows only as data is stored, not all at once
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz5', this, false)">
+          <div class="quiz-option-marker">D</div>
+          The disk is shared with the host OS
+        </div>
+      </div>
+      <div class="quiz-feedback" id="quiz5-feedback"></div>
+      <div class="quiz-next" id="quiz5-next">
+        <button class="btn-primary" onclick="markComplete('module5'); scrollToNext('#module6')">Next Module →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== MODULE 6 =================== -->
+  <section id="module6" class="module-section">
+    <div class="section-tag">Module 06</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(168,85,247,0.1)">🐉</div>
+      <div>
+        <h2 style="margin:0">Installing Kali Linux on VMware</h2>
+        <p style="margin:0;font-size:13px">Better performance, same Kali Linux experience.</p>
+      </div>
+    </div>
+
+    <p>VMware's installation flow is slightly different from VirtualBox. VMware automatically detects Kali Linux and pre-configures many settings, making it a smoother experience.</p>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Create a New Virtual Machine</h4>
+          <p>Open VMware Workstation. Click <strong>File → New Virtual Machine</strong> or the "+" button on the home tab.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Choose Configuration Type</h4>
+          <p>Select <strong>"Typical (recommended)"</strong> for easy setup. Click Next.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Select Installation Source</h4>
+          <p>Choose <strong>"Installer disc image file (iso)"</strong>. Click Browse and select your Kali Linux ISO.</p>
+          <div class="step-tip">💡 VMware will read the ISO and auto-detect the operating system as Debian Linux.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Name Your VM</h4>
+          <p>Give the VM a descriptive name and choose where to save the VM files on your disk.</p>
+          <div class="step-box">Virtual machine name: Kali-Linux-Lab<br>Location: D:\VMs\Kali (or your preferred drive)</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Disk Capacity</h4>
+          <p>Set disk size to at least <strong>40 GB</strong>. Select <strong>"Store virtual disk as a single file"</strong> for better performance.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Customize Hardware (Before Finishing)</h4>
+          <p>Click <strong>"Customize Hardware"</strong> before clicking Finish. Adjust:</p>
+          <div class="step-box">
+            Memory: 4096 MB (4 GB) or 8192 MB (8 GB)<br>
+            Processors: 2–4 cores<br>
+            Display: Auto-detect or 128 MB
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Power On & Install</h4>
+          <p>Click Finish, then <strong>Power On</strong>. The Kali installer will start. Follow the same steps as in Module 5 (Steps 10–17) — the installer process is identical.</p>
+          <div class="step-tip">💡 VMware shows a toolbar at the top of the VM window. Ctrl+G captures your mouse inside the VM. Ctrl+Alt releases it.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h4>Install VMware Tools</h4>
+          <p>After Kali boots, go to <strong>VM menu → Install VMware Tools</strong>. This is the VMware equivalent of Guest Additions (covered in Module 9).</p>
+          <div class="terminal">
+            <span class="prompt">$</span> <span class="cmd">sudo apt update && sudo apt install open-vm-tools open-vm-tools-desktop -y</span>
+          </div>
+          <div class="step-tip">💡 In Kali, open-vm-tools is the recommended way to install VMware Tools. Reboot after installation.</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module6'); scrollToNext('#module7')">
+      Kali on VMware Done ✓ → Next Module
+    </button>
+  </section>
+
+  <!-- =================== MODULE 7 =================== -->
+  <section id="module7" class="module-section">
+    <div class="section-tag">Module 07</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(249,115,22,0.1)">🦜</div>
+      <div>
+        <h2 style="margin:0">Installing Parrot OS on VirtualBox</h2>
+        <p style="margin:0;font-size:13px">A lighter, privacy-focused alternative to Kali.</p>
+      </div>
+    </div>
+
+    <p>Parrot OS is a Debian-based security distribution focused on privacy, digital forensics, and penetration testing. It's lighter than Kali Linux and works well on machines with less RAM.</p>
+
+    <div class="cards-grid" style="margin-bottom:28px;">
+      <div class="card">
+        <div class="card-icon orange">🦜</div>
+        <h3>Parrot OS Security</h3>
+        <p>Full security toolkit for penetration testing, same as Kali but with a different tool selection and interface style.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">🏠</div>
+        <h3>Parrot OS Home</h3>
+        <p>Lightweight daily-use edition with privacy tools but without the full security toolkit. Great for learning Linux basics.</p>
+      </div>
+    </div>
+
+    <div class="callout info">
+      <span class="callout-icon">ℹ️</span>
+      <div class="callout-body">
+        <strong>Which edition to choose?</strong>
+        For this course, download the <strong>Security Edition</strong>. It contains all the tools you'll use in the lab project.
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Create New VM in VirtualBox</h4>
+          <p>Click New in VirtualBox. Configure as follows:</p>
+          <div class="step-box">
+            Name: Parrot-OS-Security<br>
+            Type: Linux<br>
+            Version: Debian (64-bit)<br>
+            RAM: 2048 MB minimum / 4096 MB recommended<br>
+            Disk: 30 GB (dynamically allocated)
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Attach Parrot ISO</h4>
+          <p>Go to <strong>Settings → Storage → Add Optical Drive</strong> and select the Parrot OS ISO file.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Configure Display</h4>
+          <p>Set Video Memory to 128 MB and enable 3D acceleration under Settings → Display.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Boot and Choose Installation</h4>
+          <p>Start the VM. The Parrot boot menu will appear. Select <strong>"Try/Install"</strong>.</p>
+          <div class="step-tip">💡 Parrot boots into a live desktop first. You need to click the "Install Parrot" icon on the desktop to begin installation.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Calamares Installer</h4>
+          <p>Parrot uses the Calamares graphical installer. It's straightforward: select Language → Location → Keyboard → Partitions → Users → Summary → Install.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Partitioning</h4>
+          <p>Select <strong>"Erase disk"</strong> (this only erases the virtual disk, not your real drive) and click Next.</p>
+          <div class="step-tip">💡 The Calamares partitioner will show you a visual bar of the virtual disk. It's safe to use "Erase disk" here.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Create User Account</h4>
+          <p>Enter your name, username, and password. Enable auto-login if you want to skip the login screen in your lab environment.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">8</div>
+        <div class="step-body">
+          <h4>Install & Reboot</h4>
+          <p>Review the summary and click <strong>Install</strong>. Wait 10–20 minutes. When done, click "Restart Now". Parrot OS will boot to the MATE desktop.</p>
+          <div class="step-tip">🎉 You now have a running Parrot OS VM!</div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module7'); scrollToNext('#module8')">
+      Parrot on VirtualBox Done ✓ → Next
+    </button>
+  </section>
+
+  <!-- =================== MODULE 8 =================== -->
+  <section id="module8" class="module-section">
+    <div class="section-tag">Module 08</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(249,115,22,0.1)">🦜</div>
+      <div>
+        <h2 style="margin:0">Installing Parrot OS on VMware</h2>
+        <p style="margin:0;font-size:13px">Parrot with VMware's performance advantages.</p>
+      </div>
+    </div>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>New Virtual Machine Wizard</h4>
+          <p>Open VMware Workstation → File → New Virtual Machine → Typical.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Select ISO</h4>
+          <p>Choose "Installer disc image file (iso)" and browse to your Parrot OS ISO.</p>
+          <div class="step-warning">⚠️ VMware may say "Could not detect which operating system is in this disc image." That's fine — continue and manually select the OS type.</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Manually Select OS</h4>
+          <p>When prompted, select:</p>
+          <div class="step-box">
+            Guest operating system: Linux<br>
+            Version: Debian 11.x 64-bit (closest match)
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>VM Name & Location</h4>
+          <div class="step-box">Name: Parrot-OS-VMware<br>Location: your preferred drive/folder</div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">5</div>
+        <div class="step-body">
+          <h4>Disk & Hardware</h4>
+          <p>Set disk size to 40 GB. Click Customize Hardware and set RAM to 4096 MB and CPUs to 2.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">6</div>
+        <div class="step-body">
+          <h4>Power On & Follow Installer</h4>
+          <p>Click Finish and Power On. The Parrot live session will boot. Click the Install icon on the desktop and follow the same Calamares steps from Module 7 (Steps 5–8).</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">7</div>
+        <div class="step-body">
+          <h4>Install VMware Tools (open-vm-tools)</h4>
+          <p>After Parrot boots, open a terminal and run:</p>
+          <div class="terminal">
+            <span class="prompt">$</span> <span class="cmd">sudo apt update</span><br>
+            <span class="prompt">$</span> <span class="cmd">sudo apt install open-vm-tools open-vm-tools-desktop -y</span><br>
+            <span class="prompt">$</span> <span class="cmd">sudo reboot</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module8'); scrollToNext('#module9')">
+      Parrot on VMware Done ✓ → Next
+    </button>
+  </section>
+
+  <!-- =================== MODULE 9 =================== -->
+  <section id="module9" class="module-section">
+    <div class="section-tag">Module 09</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(0,255,157,0.1)">🔧</div>
+      <div>
+        <h2 style="margin:0">Post-Installation Setup</h2>
+        <p style="margin:0;font-size:13px">Make your VMs comfortable and fully functional.</p>
+      </div>
+    </div>
+
+    <h3>Guest Additions (VirtualBox)</h3>
+    <p>VirtualBox Guest Additions are a set of drivers and utilities that dramatically improve the VM experience. Without them, your VM screen stays small and you can't copy/paste between host and guest.</p>
+
+    <div class="steps-list">
+      <div class="step-item">
+        <div class="step-num">1</div>
+        <div class="step-body">
+          <h4>Install Build Dependencies</h4>
+          <p>Open a terminal in your Kali/Parrot VM and run:</p>
+          <div class="terminal">
+            <span class="prompt">$</span> <span class="cmd">sudo apt update</span><br>
+            <span class="prompt">$</span> <span class="cmd">sudo apt install -y build-essential dkms linux-headers-$(uname -r)</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">2</div>
+        <div class="step-body">
+          <h4>Insert Guest Additions CD</h4>
+          <p>From the VirtualBox menu bar: <strong>Devices → Insert Guest Additions CD Image</strong>. A CD icon will appear on the VM desktop.</p>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">3</div>
+        <div class="step-body">
+          <h4>Mount and Run Installer</h4>
+          <div class="terminal">
+            <span class="prompt">$</span> <span class="cmd">sudo mount /dev/cdrom /mnt/cdrom</span><br>
+            <span class="prompt">$</span> <span class="cmd">cd /mnt/cdrom</span><br>
+            <span class="prompt">$</span> <span class="cmd">sudo sh VBoxLinuxAdditions.run</span>
+          </div>
+        </div>
+      </div>
+      <div class="step-item">
+        <div class="step-num">4</div>
+        <div class="step-body">
+          <h4>Reboot</h4>
+          <p>After the installation completes, type <code>sudo reboot</code>. Your VM will restart with full resolution support and clipboard sharing.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="divider"></div>
+
+    <h3>Essential Post-Install Tasks</h3>
+    <div class="cards-grid">
+      <div class="card">
+        <div class="card-icon green">📐</div>
+        <h3>Full-Screen Mode</h3>
+        <p>Press <mark>Host + F</mark> (Right Ctrl + F in VirtualBox) to enter full screen. Press again to exit. In VMware, use Ctrl+Alt+Enter.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">📋</div>
+        <h3>Shared Clipboard</h3>
+        <p>After Guest Additions, go to <mark>Devices → Shared Clipboard → Bidirectional</mark> to copy/paste between host and VM.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">📁</div>
+        <h3>Shared Folders</h3>
+        <p>Transfer files between host and VM via Settings → Shared Folders. Add a host folder and mount it in the VM at /media/sf_foldername.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon orange">📸</div>
+        <h3>Snapshots</h3>
+        <p>Take a snapshot before any major experiment: <mark>Machine → Take Snapshot</mark>. Name it "Clean Install" — restore it any time things break.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top:28px;">Update Your System</h3>
+    <p>Always update your newly installed system before using it for security work:</p>
+    <div class="terminal">
+      <div style="color:#64748b;margin-bottom:8px;"># Run these commands in Kali or Parrot terminal</div>
+      <span class="prompt">$</span> <span class="cmd">sudo apt update</span><br>
+      <span class="out">Get:1 http://kali.org/kali kali-rolling InRelease [30.6 kB]</span><br>
+      <span class="out">...</span><br>
+      <span class="prompt">$</span> <span class="cmd">sudo apt full-upgrade -y</span><br>
+      <span class="out">Reading package lists... Done</span><br>
+      <span class="out">Building dependency tree... Done</span><br>
+      <span class="prompt">$</span> <span class="cmd">sudo reboot</span>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module9'); scrollToNext('#module10')">
+      Setup Complete ✓ → Next Module
+    </button>
+  </section>
+
+  <!-- =================== MODULE 10 =================== -->
+  <section id="module10" class="module-section">
+    <div class="section-tag">Module 10</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(77,159,255,0.1)">🌐</div>
+      <div>
+        <h2 style="margin:0">Networking Modes Explained</h2>
+        <p style="margin:0;font-size:13px">Control how your VMs connect to the internet and each other.</p>
+      </div>
+    </div>
+
+    <p>Virtual machine networking can be confusing at first. There are four main modes, each serving a different purpose in cybersecurity labs. Choosing the wrong one can expose your lab traffic to your real network — so understanding this is important.</p>
+
+    <!-- NAT Diagram -->
+    <h3>1. NAT (Network Address Translation)</h3>
+    <p><mark>NAT</mark> is the default mode. Your VM gets internet access through the host computer, like a device behind a home router. The VM can access the internet, but nothing on the internet can directly reach the VM.</p>
+    <div class="diagram-box">
+      <h4>NAT Network Diagram</h4>
+      <svg viewBox="0 0 640 200" xmlns="http://www.w3.org/2000/svg" style="width:100%;max-width:640px;display:block;margin:auto;">
+        <!-- Internet -->
+        <circle cx="580" cy="100" r="40" fill="#141c30" stroke="#4d9fff" stroke-width="1.5"/>
+        <text x="580" y="96" text-anchor="middle" fill="#4d9fff" font-size="11" font-family="JetBrains Mono, monospace">Internet</text>
+        <text x="580" y="110" text-anchor="middle" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">Public IP</text>
+        <!-- Host -->
+        <rect x="280" y="60" width="140" height="80" rx="8" fill="#1a2440" stroke="#2a3f5f" stroke-width="1.5"/>
+        <text x="350" y="92" text-anchor="middle" fill="#94a3b8" font-size="11" font-family="JetBrains Mono, monospace">Host OS</text>
+        <text x="350" y="108" text-anchor="middle" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">NAT Engine</text>
+        <!-- VM -->
+        <rect x="60" y="60" width="160" height="80" rx="8" fill="#141c30" stroke="#00ff9d" stroke-width="1.5"/>
+        <text x="140" y="92" text-anchor="middle" fill="#00ff9d" font-size="11" font-family="JetBrains Mono, monospace">VM (Kali)</text>
+        <text x="140" y="108" text-anchor="middle" fill="#64748b" font-size="9" font-family="JetBrains Mono, monospace">10.0.2.15</text>
+        <!-- Arrows -->
+        <line x1="220" y1="100" x2="280" y2="100" stroke="#00ff9d" stroke-width="2" marker-end="url(#arr)"/>
+        <line x1="420" y1="100" x2="540" y2="100" stroke="#4d9fff" stroke-width="2" marker-end="url(#arr)"/>
+        <defs><marker id="arr" markerWidth="8" markerHeight="6" refX="8" refY="3" orient="auto"><polygon points="0 0, 8 3, 0 6" fill="#94a3b8"/></marker></defs>
+        <text x="350" y="168" text-anchor="middle" fill="#64748b" font-size="10" font-family="JetBrains Mono, monospace">VM → Internet: ✅ Internet → VM: ❌ (blocked)</text>
+      </svg>
+    </div>
+    <div class="callout success">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body"><strong>Best for:</strong> Daily use, internet browsing, downloading tools. Safest default option.</div>
+    </div>
+
+    <!-- Bridged -->
+    <h3 style="margin-top:28px;">2. Bridged Networking</h3>
+    <p>In <mark>Bridged</mark> mode, the VM acts as a separate device on your real network. It gets its own IP address from your router, just like your phone or laptop.</p>
+    <div class="callout warn">
+      <span class="callout-icon">⚠️</span>
+      <div class="callout-body"><strong>Use carefully:</strong> Other devices on your network can see and potentially connect to your VM. Good for network scanning labs but risky in public WiFi.</div>
+    </div>
+
+    <!-- Host-Only -->
+    <h3 style="margin-top:28px;">3. Host-Only Networking</h3>
+    <p>The VM can only communicate with the host machine. No internet access, no access to external network. Perfect for isolated labs.</p>
+    <div class="callout success">
+      <span class="callout-icon">✅</span>
+      <div class="callout-body"><strong>Best for:</strong> Building isolated attack-defense labs between Kali and Parrot VMs without internet exposure.</div>
+    </div>
+
+    <!-- Internal -->
+    <h3 style="margin-top:28px;">4. Internal Network</h3>
+    <p>VMs can communicate with <em>each other</em> but cannot reach the host or internet. True network isolation — ideal for simulating a private enterprise network.</p>
+
+    <!-- Summary Table -->
+    <table class="compare-table" style="margin-top:24px;">
+      <thead>
+        <tr><th>Mode</th><th>VM → Internet</th><th>VM → Host</th><th>VM → VM</th><th>Best For</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>NAT</strong></td><td class="good">✅ Yes</td><td class="warn">Limited</td><td>❌ No</td><td>Default, daily use</td></tr>
+        <tr><td><strong>Bridged</strong></td><td class="good">✅ Yes</td><td class="good">✅ Yes</td><td class="good">✅ Yes</td><td>Network scanning labs</td></tr>
+        <tr><td><strong>Host-Only</strong></td><td>❌ No</td><td class="good">✅ Yes</td><td class="good">✅ Yes</td><td>Isolated VM labs</td></tr>
+        <tr><td><strong>Internal</strong></td><td>❌ No</td><td>❌ No</td><td class="good">✅ Yes</td><td>Simulated networks</td></tr>
+      </tbody>
+    </table>
+
+    <!-- Quiz -->
+    <div class="divider"></div>
+    <div class="section-tag">✅ Knowledge Check</div>
+    <div class="quiz-container" id="quiz10">
+      <div class="quiz-question">Which network mode should you use if you want two VMs to communicate with each other but NOT connect to the internet?</div>
+      <div class="quiz-options">
+        <div class="quiz-option" onclick="checkQuiz('quiz10', this, false)">
+          <div class="quiz-option-marker">A</div>NAT
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz10', this, false)">
+          <div class="quiz-option-marker">B</div>Bridged
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz10', this, true)">
+          <div class="quiz-option-marker">C</div>Host-Only or Internal Network
+        </div>
+        <div class="quiz-option" onclick="checkQuiz('quiz10', this, false)">
+          <div class="quiz-option-marker">D</div>No network adapter
+        </div>
+      </div>
+      <div class="quiz-feedback" id="quiz10-feedback"></div>
+      <div class="quiz-next" id="quiz10-next">
+        <button class="btn-primary" onclick="markComplete('module10'); scrollToNext('#module11')">Next Module →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- =================== MODULE 11 =================== -->
+  <section id="module11" class="module-section">
+    <div class="section-tag">Module 11</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(239,68,68,0.1)">🔍</div>
+      <div>
+        <h2 style="margin:0">Troubleshooting Center</h2>
+        <p style="margin:0;font-size:13px">Quick fixes for common problems.</p>
+      </div>
+    </div>
+
+    <div class="search-box">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" placeholder="Search for an error or problem..." oninput="filterFAQs(this.value)" id="faqSearch">
+    </div>
+
+    <div class="accordion" id="faqContainer">
+      <div class="accordion-item" data-tags="black screen boot virtualbox vmware">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🖥️ VM shows a black screen after booting</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <strong>Cause:</strong> Usually video/graphics driver issue or incorrect boot order.<br><br>
+            <strong>Fixes:</strong>
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>In VirtualBox: Settings → Display → Uncheck "Enable 3D Acceleration" and retry</li>
+              <li>Try a different Graphics Controller: Settings → Display → Graphics Controller → VBoxSVGA or VMSVGA</li>
+              <li>Make sure ISO is attached correctly and boot order is set to Optical first</li>
+              <li>In VMware: VM → Settings → Display → Uncheck "Accelerate 3D graphics"</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="boot fails iso not detected optical">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>💿 ISO not detected / "No bootable medium found"</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <strong>Fixes:</strong>
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>Confirm the ISO is correctly attached: Settings → Storage → check optical drive has a disc icon (not empty)</li>
+              <li>Check boot order: Settings → System → Boot Order → Optical must be above Hard Disk</li>
+              <li>Re-download the ISO — a corrupted download is the most common cause</li>
+              <li>Verify the ISO hash: compare SHA256 checksum on the download site with your downloaded file</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="memory ram insufficient vt-x virtualization not enabled">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>⚡ "VT-x is not available" or virtualization error</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <strong>Cause:</strong> Hardware virtualization is disabled in BIOS.<br><br>
+            <strong>Fix:</strong> Restart your computer and press DEL/F2/F10 (varies by motherboard) to enter BIOS/UEFI. Find the "Virtualization Technology", "VT-x", or "AMD-V" setting and enable it. Save and reboot.
+            <div class="step-warning" style="margin-top:12px;">⚠️ On Windows 11 with Hyper-V enabled, you may need to disable Hyper-V first: open CMD as admin and run: <code>bcdedit /set hypervisorlaunchtype off</code> then reboot.</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="network no internet connection vm">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🌐 VM has no internet connection</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <strong>Fixes:</strong>
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>Confirm network adapter is set to NAT (not Host-Only or Internal)</li>
+              <li>In VirtualBox: right-click VM → Settings → Network → Adapter 1 → NAT</li>
+              <li>Inside Kali/Parrot, run: <code>sudo dhclient eth0</code> or <code>sudo systemctl restart NetworkManager</code></li>
+              <li>Check if your host computer has internet — the VM needs it too</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="guest additions clipboard drag drop not working">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>📋 Clipboard sharing / drag-drop not working after Guest Additions</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <strong>Fixes:</strong>
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>Confirm Guest Additions installed correctly: run <code>VBoxClient --clipboard</code> in terminal</li>
+              <li>From VirtualBox menu: Devices → Shared Clipboard → Bidirectional</li>
+              <li>Reboot the VM after installing Guest Additions</li>
+              <li>Try reinstalling: <code>sudo sh /mnt/cdrom/VBoxLinuxAdditions.run</code></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="resolution screen size small not full screen">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>📐 VM screen is tiny / won't go full screen</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            This is almost always because Guest Additions are not installed. Install them first (see Module 9), then:<br><br>
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>Press Right Ctrl + F to toggle full screen in VirtualBox</li>
+              <li>From menu: View → Auto-resize Guest Display</li>
+              <li>Inside Kali: right-click desktop → Display Settings → change resolution</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="kali parrot slow performance lag">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>🐌 VM is extremely slow / lagging</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            <ul style="margin-top:8px;padding-left:20px;color:var(--text-secondary);font-size:14px;line-height:2;">
+              <li>Increase RAM allocation (minimum 4 GB for Kali with tools)</li>
+              <li>Increase CPU cores (2–4 cores recommended)</li>
+              <li>Enable hardware virtualization in BIOS (VT-x/AMD-V)</li>
+              <li>Close other applications on your host to free up resources</li>
+              <li>Use an SSD instead of HDD for VM files — makes a huge difference</li>
+              <li>Switch from XFCE to a lighter session if you chose GNOME during install</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item" data-tags="vmware tools not installing open-vm-tools">
+        <div class="accordion-header" onclick="toggleAccordion(this)">
+          <span>⚙️ VMware Tools won't install</span>
+          <div class="accordion-icon">+</div>
+        </div>
+        <div class="accordion-body">
+          <div class="accordion-body-inner">
+            Avoid the old VMware Tools installer — use open-vm-tools instead:
+            <div class="terminal" style="margin-top:12px;">
+              <span class="prompt">$</span> <span class="cmd">sudo apt update</span><br>
+              <span class="prompt">$</span> <span class="cmd">sudo apt install open-vm-tools open-vm-tools-desktop -y</span><br>
+              <span class="prompt">$</span> <span class="cmd">sudo reboot</span>
+            </div>
+            This is the official, maintained way to get VMware integration on Debian-based VMs.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <button class="btn-primary" style="margin-top:24px;" onclick="markComplete('module11'); scrollToNext('#module12')">
+      Troubleshooting Reviewed ✓ → Final Module
+    </button>
+  </section>
+
+  <!-- =================== MODULE 12 =================== -->
+  <section id="module12" class="module-section">
+    <div class="section-tag">Module 12 · Final</div>
+    <div class="module-header">
+      <div class="module-icon-large" style="background:rgba(168,85,247,0.1)">🧪</div>
+      <div>
+        <h2 style="margin:0">Cybersecurity Lab Project</h2>
+        <p style="margin:0;font-size:13px">Put it all together. Build your personal security lab.</p>
+      </div>
+    </div>
+
+    <p>Congratulations on making it to the final module! Now you'll apply everything you've learned to build a working cybersecurity lab — the foundation for your security career.</p>
+
+    <div class="callout info">
+      <span class="callout-icon">🎯</span>
+      <div class="callout-body">
+        <strong>Lab Goal:</strong> Set up a fully functional dual-VM cybersecurity environment with Kali Linux and Parrot OS communicating over an isolated network, ready for hands-on security practice.
+      </div>
+    </div>
+
+    <!-- Challenge 1 -->
+    <div class="lab-challenge">
+      <div class="lab-challenge-header">
+        <span class="lab-difficulty difficulty-easy">Easy</span>
+        <h3 style="margin:0">Challenge 1: Dual VM Setup</h3>
+      </div>
+      <p>Create both Kali Linux and Parrot OS VMs and ensure they both boot correctly.</p>
+      <ul class="lab-checklist" id="challenge1">
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Kali Linux VM created and boots to login screen</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Parrot OS VM created and boots to login screen</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Guest Additions/VMware Tools installed on both VMs</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Full-screen mode works on both VMs</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Clipboard sharing works on both VMs</li>
+      </ul>
+    </div>
+
+    <!-- Challenge 2 -->
+    <div class="lab-challenge">
+      <div class="lab-challenge-header">
+        <span class="lab-difficulty difficulty-medium">Medium</span>
+        <h3 style="margin:0">Challenge 2: Network Configuration</h3>
+      </div>
+      <p>Configure a Host-Only network so Kali and Parrot can communicate with each other.</p>
+      <ul class="lab-checklist" id="challenge2">
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Created a Host-Only network adapter in VirtualBox/VMware</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Both VMs assigned to the same Host-Only network</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Found IP address of Kali VM using: <code>ip addr show</code></li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Found IP address of Parrot VM using: <code>ip addr show</code></li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Pinged Kali from Parrot successfully: <code>ping &lt;kali-ip&gt;</code></li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Pinged Parrot from Kali successfully</li>
+      </ul>
+    </div>
+
+    <!-- Challenge 3 -->
+    <div class="lab-challenge">
+      <div class="lab-challenge-header">
+        <span class="lab-difficulty difficulty-medium">Medium</span>
+        <h3 style="margin:0">Challenge 3: Snapshot Management</h3>
+      </div>
+      <p>Practice the snapshot workflow that professional security researchers use daily.</p>
+      <ul class="lab-checklist" id="challenge3">
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Taken a "Clean Install" snapshot of Kali VM</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Taken a "Clean Install" snapshot of Parrot VM</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Created a test file on Kali desktop</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Restored Kali snapshot (file should disappear)</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Understood the snapshot/restore workflow</li>
+      </ul>
+    </div>
+
+    <!-- Challenge 4 -->
+    <div class="lab-challenge">
+      <div class="lab-challenge-header">
+        <span class="lab-difficulty difficulty-hard">Hard</span>
+        <h3 style="margin:0">Challenge 4: Basic Network Reconnaissance</h3>
+      </div>
+      <p>Use Kali's tools to discover and scan your Parrot VM (with permission — it's your own lab).</p>
+      <ul class="lab-checklist" id="challenge4">
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Opened a terminal in Kali Linux</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Ran <code>nmap -sP &lt;network-range&gt;</code> to discover Parrot VM</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Ran <code>nmap -sV &lt;parrot-ip&gt;</code> to see open ports</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Documented findings in a text file</li>
+        <li onclick="toggleCheck(this)"><span class="lab-check"></span> Restored to clean snapshot after testing</li>
+      </ul>
+    </div>
+
+    <!-- Final Quiz -->
+    <div class="divider"></div>
+    <div class="section-tag">🏆 Final Assessment</div>
+    <div class="quiz-container" id="quizFinal">
+      <div class="quiz-question" id="finalQ">Loading question...</div>
+      <div class="quiz-options" id="finalOpts"></div>
+      <div class="quiz-feedback" id="quizFinal-feedback"></div>
+      <div style="margin-top:16px;" id="finalScore" class="hidden">
+        <div class="score-display">
+          <div class="score-num" id="scoreNum">0/5</div>
+          <div class="score-label">Final Score</div>
+          <p style="margin-top:12px;color:var(--text-secondary);font-size:14px;" id="scoreMsg"></p>
+        </div>
+      </div>
+      <div class="quiz-next" id="quizFinal-next">
+        <button class="btn-primary" id="finalNextBtn">Next Question →</button>
+      </div>
+    </div>
+
+    <!-- Badges -->
+    <div class="divider"></div>
+    <div class="section-tag">🏅 Earned Badges</div>
+    <h3>Your Achievements</h3>
+    <div class="badge-grid" id="badgeGrid">
+      <div class="badge" id="badge-module1">
+        <span class="badge-icon">🖥️</span> Virtualization Expert
+      </div>
+      <div class="badge" id="badge-module3">
+        <span class="badge-icon">📦</span> VirtualBox Pro
+      </div>
+      <div class="badge" id="badge-module4">
+        <span class="badge-icon">⚙️</span> VMware Ready
+      </div>
+      <div class="badge" id="badge-module5">
+        <span class="badge-icon">🐉</span> Kali Installer
+      </div>
+      <div class="badge" id="badge-module7">
+        <span class="badge-icon">🦜</span> Parrot Tamer
+      </div>
+      <div class="badge" id="badge-module10">
+        <span class="badge-icon">🌐</span> Network Architect
+      </div>
+      <div class="badge" id="badge-module12">
+        <span class="badge-icon">🧪</span> Lab Builder
+      </div>
+      <div class="badge" id="badge-complete">
+        <span class="badge-icon">🏆</span> CyberLab Graduate
+      </div>
+    </div>
+
+    <div style="margin-top:40px;text-align:center;padding:40px;background:var(--bg-card);border:1px solid var(--border);border-radius:var(--radius-lg);">
+      <div style="font-size:48px;margin-bottom:16px;">🎓</div>
+      <h2>You've completed CyberLab Academy!</h2>
+      <p style="max-width:500px;margin:0 auto 24px;">You now have the skills to set up and manage professional cybersecurity virtual machine environments. Keep learning and keep building.</p>
+      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <a href="#home" class="btn-primary">Review Course</a>
+        <a href="https://www.kali.org/docs/" target="_blank" class="btn-secondary">Kali Docs →</a>
+        <a href="https://parrotsec.org/docs/" target="_blank" class="btn-secondary">Parrot Docs →</a>
+      </div>
+    </div>
+  </section>
+
+</main>
+</div>
+
+<script>
+/* =============================================
+   JAVASCRIPT
+============================================= */
+
+// ---- TYPED TEXT HERO ----
+const phrases = [
+  'install kali-linux --vm virtualbox',
+  'setup parrot-os --vm vmware',
+  'create-snapshot "clean-install"',
+  'configure-network --mode host-only',
+  'start-your-cyberlab.sh',
+];
+let phraseIdx = 0, charIdx = 0, deleting = false;
+const typedEl = document.getElementById('typed-text');
+
+function typeWriter() {
+  const current = phrases[phraseIdx];
+  if (!deleting) {
+    typedEl.textContent = current.slice(0, ++charIdx);
+    if (charIdx === current.length) { deleting = true; setTimeout(typeWriter, 1800); return; }
+  } else {
+    typedEl.textContent = current.slice(0, --charIdx);
+    if (charIdx === 0) { deleting = false; phraseIdx = (phraseIdx + 1) % phrases.length; }
+  }
+  setTimeout(typeWriter, deleting ? 40 : 70);
+}
+typeWriter();
+
+// ---- SIDEBAR TOGGLE ----
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebarOverlay').classList.toggle('show');
+}
+
+// ---- THEME TOGGLE ----
+function toggleTheme() {
+  const isDark = document.documentElement.getAttribute('data-theme') !== 'light';
+  document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+  document.getElementById('themeIcon').textContent = isDark ? '🌙' : '☀️';
+}
+
+// ---- SCROLL SPY ----
+const sections = document.querySelectorAll('[id^="module"], #home');
+const navItems = document.querySelectorAll('.nav-item[data-section]');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      const id = entry.target.id;
+      navItems.forEach(n => {
+        n.classList.toggle('active', n.dataset.section === id);
+      });
+      const section = sections_map[id] || id;
+      document.getElementById('breadcrumb').innerHTML = `CyberLab Academy / <span>${section}</span>`;
+    }
+  });
+}, { threshold: 0.3 });
+
+sections.forEach(s => observer.observe(s));
+
+const sections_map = {
+  home: 'Overview',
+  module1: '01 · Virtualization',
+  module2: '02 · Downloads',
+  module3: '03 · VirtualBox',
+  module4: '04 · VMware',
+  module5: '05 · Kali on VirtualBox',
+  module6: '06 · Kali on VMware',
+  module7: '07 · Parrot on VirtualBox',
+  module8: '08 · Parrot on VMware',
+  module9: '09 · Post-Install',
+  module10: '10 · Networking',
+  module11: '11 · Troubleshooting',
+  module12: '12 · Lab Project',
+};
+
+// ---- PROGRESS TRACKING ----
+const completedModules = new Set();
+const totalModules = 12;
+
+function markComplete(moduleId) {
+  completedModules.add(moduleId);
+  const pct = Math.round((completedModules.size / totalModules) * 100);
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressPct').textContent = pct + '%';
+
+  // Update nav dot
+  const navItem = document.querySelector(`.nav-item[data-section="${moduleId}"]`);
+  if (navItem) { navItem.classList.add('completed'); }
+
+  // Unlock badge
+  const badge = document.getElementById('badge-' + moduleId);
+  if (badge) badge.classList.add('earned');
+
+  if (completedModules.size === totalModules) {
+    document.getElementById('badge-complete').classList.add('earned');
+  }
+}
+
+function scrollToNext(selector) {
+  const el = document.querySelector(selector);
+  if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+}
+
+function scrollTo(selector) {
+  scrollToNext(selector);
+}
+
+// ---- ACCORDION ----
+function toggleAccordion(header) {
+  const item = header.closest('.accordion-item');
+  item.classList.toggle('open');
+}
+
+// ---- FAQ SEARCH ----
+function filterFAQs(query) {
+  const q = query.toLowerCase();
+  document.querySelectorAll('#faqContainer .accordion-item').forEach(item => {
+    const tags = item.dataset.tags || '';
+    const text = item.textContent.toLowerCase();
+    item.style.display = (q === '' || text.includes(q) || tags.includes(q)) ? '' : 'none';
+  });
+}
+
+// ---- QUIZ SYSTEM ----
+function checkQuiz(quizId, optionEl, isCorrect) {
+  const container = document.getElementById(quizId);
+  const opts = container.querySelectorAll('.quiz-option');
+  const feedback = document.getElementById(quizId + '-feedback');
+  const nextDiv = document.getElementById(quizId + '-next');
+
+  // Disable all options
+  opts.forEach(o => o.onclick = null);
+
+  if (isCorrect) {
+    optionEl.classList.add('correct');
+    feedback.textContent = '✅ Correct! Well done.';
+    feedback.className = 'quiz-feedback show correct';
+  } else {
+    optionEl.classList.add('wrong');
+    // Highlight correct answer
+    opts.forEach(o => {
+      if (o.getAttribute('onclick') || o === optionEl) return;
+    });
+    feedback.textContent = '❌ Not quite. Review the section above and try again next time.';
+    feedback.className = 'quiz-feedback show wrong';
+  }
+
+  if (nextDiv) nextDiv.classList.add('show');
+}
+
+// ---- FINAL QUIZ ----
+const finalQuestions = [
+  {
+    q: "What does a Hypervisor do?",
+    opts: ["Manages files on your hard drive", "Creates and runs virtual machines", "Installs operating systems directly", "Controls internet access"],
+    correct: 1,
+    explain: "A hypervisor creates and manages virtual machines — VirtualBox and VMware are both hypervisors."
+  },
+  {
+    q: "What is the recommended minimum RAM to allocate to a Kali Linux VM?",
+    opts: ["512 MB", "1 GB", "2 GB", "16 GB"],
+    correct: 2,
+    explain: "2 GB is the minimum; 4 GB is recommended for comfortable use."
+  },
+  {
+    q: "Which command installs VMware Tools on Kali/Parrot OS the proper way?",
+    opts: ["apt install vmware-tools", "apt install open-vm-tools open-vm-tools-desktop", "sh VMwareTools.run", "vmware --install"],
+    correct: 1,
+    explain: "open-vm-tools is the maintained, recommended way to install VMware guest integration on Debian-based VMs."
+  },
+  {
+    q: "What does a VM Snapshot allow you to do?",
+    opts: ["Take a screenshot", "Copy files to the host", "Restore the VM to a previous state", "Backup to the cloud"],
+    correct: 2,
+    explain: "Snapshots capture the VM state at a point in time, allowing you to restore to that exact state later."
+  },
+  {
+    q: "In which networking mode does the VM receive its own IP from your real router?",
+    opts: ["NAT", "Internal Network", "Host-Only", "Bridged"],
+    correct: 3,
+    explain: "Bridged networking makes the VM appear as a separate device on your real network with its own router-assigned IP."
+  },
+];
+let finalIdx = 0, finalScore = 0;
+
+function loadFinalQuestion() {
+  if (finalIdx >= finalQuestions.length) {
+    showFinalScore();
+    return;
+  }
+  const q = finalQuestions[finalIdx];
+  document.getElementById('finalQ').textContent = `Q${finalIdx + 1}/${finalQuestions.length}: ${q.q}`;
+  const optsContainer = document.getElementById('finalOpts');
+  optsContainer.innerHTML = '';
+  const letters = ['A', 'B', 'C', 'D'];
+  q.opts.forEach((opt, i) => {
+    const div = document.createElement('div');
+    div.className = 'quiz-option';
+    div.innerHTML = `<div class="quiz-option-marker">${letters[i]}</div> ${opt}`;
+    div.onclick = () => handleFinalAnswer(i, div, q);
+    optsContainer.appendChild(div);
+  });
+  document.getElementById('quizFinal-feedback').className = 'quiz-feedback';
+  document.getElementById('quizFinal-next').className = 'quiz-next';
+}
+
+function handleFinalAnswer(idx, el, q) {
+  const opts = document.querySelectorAll('#finalOpts .quiz-option');
+  opts.forEach(o => o.onclick = null);
+  const feedback = document.getElementById('quizFinal-feedback');
+  const nextDiv = document.getElementById('quizFinal-next');
+
+  if (idx === q.correct) {
+    el.classList.add('correct');
+    finalScore++;
+    feedback.textContent = '✅ Correct! ' + q.explain;
+    feedback.className = 'quiz-feedback show correct';
+  } else {
+    el.classList.add('wrong');
+    opts[q.correct].classList.add('correct');
+    feedback.textContent = '❌ ' + q.explain;
+    feedback.className = 'quiz-feedback show wrong';
+  }
+
+  nextDiv.classList.add('show');
+  document.getElementById('finalNextBtn').onclick = () => {
+    finalIdx++;
+    loadFinalQuestion();
+  };
+  document.getElementById('finalNextBtn').textContent =
+    finalIdx + 1 < finalQuestions.length ? 'Next Question →' : 'See Results →';
+}
+
+function showFinalScore() {
+  document.getElementById('finalScore').classList.remove('hidden');
+  document.getElementById('quizFinal-next').className = 'quiz-next';
+  document.getElementById('scoreNum').textContent = finalScore + '/' + finalQuestions.length;
+  const pct = (finalScore / finalQuestions.length) * 100;
+  const msgs = {
+    100: '🏆 Perfect score! You\'re a CyberLab master.',
+    80: '🎉 Excellent! You\'re ready to start your security journey.',
+    60: '👍 Good job! Review the modules you missed and come back.',
+    0: '📚 Keep studying — revisit the modules and try again.',
+  };
+  const key = Object.keys(msgs).reverse().find(k => pct >= parseInt(k)) || '0';
+  document.getElementById('scoreMsg').textContent = msgs[key];
+  markComplete('module12');
+}
+
+loadFinalQuestion();
+
+// ---- LAB CHECKLIST ----
+function toggleCheck(li) {
+  li.classList.toggle('done');
+}
+
+// ---- ANIMATE SECTIONS ON SCROLL ----
+const animObs = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) { e.target.style.opacity = '1'; e.target.style.transform = 'translateY(0)'; }
+  });
+}, { threshold: 0.1 });
+
+document.querySelectorAll('.module-section').forEach(s => {
+  s.style.opacity = '0';
+  s.style.transform = 'translateY(16px)';
+  s.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+  animObs.observe(s);
+});
+// Make home visible immediately
+document.getElementById('home').style.opacity = '1';
+document.getElementById('home').style.transform = 'none';
+
+// ---- SMOOTH NAV LINKS ----
+document.querySelectorAll('.nav-item').forEach(link => {
+  link.addEventListener('click', (e) => {
+    e.preventDefault();
+    const href = link.getAttribute('href');
+    const target = document.querySelector(href);
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    // Close sidebar on mobile
+    if (window.innerWidth < 900) { toggleSidebar(); }
+  });
+});
+</script>
+</body>
+</html>
